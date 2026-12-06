@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Wizard Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful Grade 3 ICT classroom, big friendly buttons, clear words
+   IDEA: the pages behave like a friendly Word window with a ribbon, white page and blinking cursor
+   PICTURE: a cartoon laptop showing a Word page; every mission is a working mini editor
+   COLOUR and TYPE: Word blue field, sunny yellow number badges (like the textbook), coral red key words; Baloo 2 + Nunito
+   LAYOUT: blue ribbon header, mission map in two lessons, one mission per screen, results card at the end */
+:root{color-scheme:light dark;--bg:light-dark(#eaf1fd,#0e1630);--card:light-dark(#ffffff,#18233f);--ink:light-dark(#1b2440,#eef2ff);--soft:light-dark(#566283,#aab5d8);--line:light-dark(#d3ddf0,#2c3a62);--blue:#2b579a;--blue2:light-dark(#dce8fb,#22345f);--sun:#ffc93c;--red:#e03b2f;--green:#2a9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select{font:inherit;color:inherit}
+.btn{border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;padding:12px 22px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #1a3a6c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1a3a6c}
+.btn.sun{background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 #c99412}.btn.ghost{background:var(--blue2);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:10px max(4vw,14px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .logo{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:22px}
+.top .logo i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#fff;color:var(--blue);font-style:normal;font-size:24px}
+.top .who{margin-left:auto;font-weight:700;font-size:15px;opacity:.95}
+.tabs{background:#1f477f;color:#cfe0ff;padding:0 max(4vw,14px);display:flex;gap:22px;font-size:14px;font-weight:700;overflow-x:auto}
+.tabs span{padding:7px 0;white-space:nowrap}.tabs span.on{color:#fff;border-bottom:3px solid var(--sun)}
+</style>
+<header class="top"><div class="logo"><i>W</i>Word Wizard Quest</div><div class="who" id="who"></div></header>
+<nav class="tabs" aria-hidden="true"><span class="on">Home</span><span>Lesson 2: Editing</span><span>Lesson 3: Formatting</span><span>Grade 3 · Word Processing</span></nav>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);color:var(--blue)}
+:root[data-theme=dark] .hero h1{color:#8fb4ff}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1{color:#8fb4ff}}
+.hero p{color:var(--soft);max-width:34em}
+.form{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px;margin-top:18px;max-width:440px}
+.form label{font-weight:800;font-size:15px}
+.form input{width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:0;font-size:15px}
+.art svg{width:100%;height:auto;display:block}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.art{order:-1;max-width:420px;margin:0 auto}}
+</style>
+<main id="start" class="wrap">
+ <section class="hero">
+  <div>
+   <h1>Become a Word Wizard!</h1>
+   <p>Practise typing capital letters, deleting letters, moving the cursor and making your words look great. Finish all 7 activities to send your stars to your teacher.</p>
+   <form class="form" id="sf">
+    <label for="nm">Your name</label><input id="nm" autocomplete="off" maxlength="30" placeholder="First and last name">
+    <label for="cl">Your class</label><input id="cl" autocomplete="off" maxlength="12" placeholder="For example 3A">
+    <label>How are you playing?</label><div class="kmrow"><button type="button" class="kmc" data-km="pc"><b>Computer</b><small>I have a keyboard</small></button><button type="button" class="kmc" data-km="tab"><b>Tablet</b><small>I tap the screen</small></button></div>
+    <p class="err" id="se"></p>
+    <button class="btn sun" type="submit">Start the quest</button>
+   </form>
+  </div>
+  <div class="art" aria-hidden="true">
+   <svg viewBox="0 0 520 400">
+    <ellipse cx="260" cy="378" rx="230" ry="14" fill="#2b579a" opacity=".15"/>
+    <rect x="70" y="30" width="380" height="250" rx="18" fill="#1d2b4f"/>
+    <rect x="86" y="46" width="348" height="218" rx="8" fill="#2b579a"/>
+    <rect x="86" y="46" width="348" height="30" rx="8" fill="#1f477f"/>
+    <circle cx="102" cy="61" r="5" fill="#ff6159"/><circle cx="118" cy="61" r="5" fill="#ffbd2e"/><circle cx="134" cy="61" r="5" fill="#28c941"/>
+    <g font-family="Arial" font-weight="700" font-size="14"><rect x="170" y="52" width="26" height="18" rx="4" fill="#fff"/><text x="177" y="66" fill="#2b579a">B</text><rect x="202" y="52" width="26" height="18" rx="4" fill="#fff"/><text x="210" y="66" fill="#2b579a" font-style="italic">I</text><rect x="234" y="52" width="26" height="18" rx="4" fill="#fff"/><text x="241" y="66" fill="#2b579a" text-decoration="underline">U</text><rect x="268" y="56" width="12" height="12" rx="3" fill="#e03b2f"/><rect x="284" y="56" width="12" height="12" rx="3" fill="#f28c18"/><rect x="300" y="56" width="12" height="12" rx="3" fill="#2f6fd6"/><rect x="316" y="56" width="12" height="12" rx="3" fill="#2a9d55"/></g>
+    <rect x="130" y="86" width="260" height="178" fill="#fff"/>
+    <text x="260" y="122" text-anchor="middle" font-family="Baloo 2,Arial" font-weight="800" font-size="26" fill="#e03b2f">Saving Water</text>
+    <rect x="152" y="140" width="70" height="9" rx="4" fill="#f28c18"/><rect x="228" y="140" width="140" height="9" rx="4" fill="#c9d3e6"/>
+    <rect x="152" y="158" width="190" height="9" rx="4" fill="#c9d3e6"/><rect x="152" y="176" width="90" height="9" rx="4" fill="#2a9d55"/><rect x="248" y="176" width="100" height="9" rx="4" fill="#c9d3e6"/>
+    <rect x="152" y="204" width="200" height="11" rx="5" fill="#2f6fd6"/><rect x="152" y="222" width="130" height="11" rx="5" fill="#2f6fd6"/>
+    <rect x="290" y="219" width="4" height="18" fill="#e03b2f"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
+    <path d="M40 290h440l26 70H14z" fill="#c8d3e8"/><path d="M40 290h440l26 70H14z" fill="none" stroke="#9fb0cf" stroke-width="2"/>
+    <g font-family="Arial" font-weight="700" font-size="13" text-anchor="middle">
+     <rect x="52" y="300" width="74" height="24" rx="5" fill="#fff"/><text x="89" y="317" fill="#1d2b4f">Shift</text>
+     <rect x="132" y="300" width="84" height="24" rx="5" fill="#1d2b4f"/><text x="174" y="317" fill="#fff">caps lock</text>
+     <rect x="222" y="300" width="34" height="24" rx="5" fill="#ffc93c"/><text x="239" y="317" fill="#3a2a00">A</text>
+     <rect x="262" y="300" width="66" height="24" rx="5" fill="#fff"/><text x="295" y="317" fill="#1d2b4f">Enter</text>
+     <rect x="334" y="300" width="56" height="24" rx="5" fill="#fff"/><text x="362" y="317" fill="#1d2b4f">Tab</text>
+     <rect x="396" y="300" width="72" height="24" rx="5" fill="#fff"/><text x="432" y="317" fill="#e03b2f">Delete</text>
+     <rect x="40" y="330" width="96" height="22" rx="5" fill="#fff"/><text x="88" y="346" fill="#e03b2f">Backspace</text>
+     <rect x="142" y="330" width="216" height="22" rx="5" fill="#fff"/>
+     <rect x="364" y="330" width="30" height="22" rx="5" fill="#fff"/><text x="379" y="346" fill="#1d2b4f">←</text><rect x="398" y="330" width="30" height="22" rx="5" fill="#fff"/><text x="413" y="346" fill="#1d2b4f">↓</text><rect x="432" y="330" width="30" height="22" rx="5" fill="#fff"/><text x="447" y="346" fill="#1d2b4f">→</text>
+    </g>
+    <g transform="translate(440 20)"><path d="M28 0l8 18 20 2-15 13 5 20-18-11-18 11 5-20L0 20l20-2z" fill="#ffc93c" stroke="#c99412" stroke-width="2"/></g>
+   </svg>
+  </div>
+ </section>
+</main>
+
+<style>
+.hub h2{font-size:clamp(30px,4vw,42px)}
+.bar{height:16px;border-radius:99px;background:var(--blue2);overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .4s}
+.les{margin-top:28px}.les h3{font-size:24px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--sun);color:#3a2a00;font-family:"Baloo 2";font-weight:800;font-size:19px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.mc{display:flex;gap:14px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;min-height:96px;transition:transform .15s}
+.mc:hover{transform:translateY(-3px);border-color:var(--blue)}
+.kc{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:12px;background:#f4f7fd;color:#1d2b4f;border:2px solid #b9c6df;box-shadow:0 4px 0 #9fb0cf;font:800 18px/1 "Baloo 2",sans-serif}
+.kc.dark{background:#1d2b4f;color:#fff;border-color:#0d1730}
+.mc b{display:block;font-family:"Baloo 2";font-size:19px;line-height:1.1}.mc small{color:var(--soft);font-size:14px;display:block}
+.st{display:inline-flex;gap:2px;margin-top:4px}.st svg{width:20px;height:20px;fill:var(--line)}.st svg.on{fill:var(--sun)}
+.hubacts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+</style>
+
+
+<style>
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ph h2{font-size:clamp(26px,3.6vw,38px)}.ph .back{min-height:44px;padding:8px 16px}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
+.tip{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.tip b.r{color:var(--red)}
+.ask{font-size:19px;font-weight:700;margin:6px 0 10px}.target{font-family:"Baloo 2";font-size:28px;color:var(--red);letter-spacing:1px;margin-left:6px}
+.count{display:inline-block;background:var(--blue2);border-radius:99px;padding:2px 12px;font-size:14px;margin-left:8px;vertical-align:middle}
+.page{background:#fff;color:#1b2440;border-radius:6px;box-shadow:0 0 0 1px #c9d3e6,0 10px 24px -14px #1d2b4f;padding:20px clamp(14px,3vw,34px);min-height:90px}
+.line{white-space:pre-wrap;font-size:clamp(24px,4vw,34px);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;letter-spacing:1px;min-height:1.3em;overflow-wrap:anywhere}
+.line.sm{font-size:clamp(18px,2.6vw,22px);letter-spacing:0}
+.caret{display:inline-block;width:0;height:1.1em;border-left:3px solid var(--red);margin:0 -1.5px;vertical-align:-.18em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.gl{white-space:pre;font:clamp(15px,2.4vw,21px)/2.3 Calibri,Carlito,"Segoe UI",Arial,sans-serif;overflow-x:auto}
+.ln{display:inline-block;width:1.7em;color:#9aa6c2;font-size:.75em;user-select:none}
+.goal{display:inline-block;width:0;height:1.1em;border-left:3px dashed #e0a800;vertical-align:-.18em;position:relative}
+.goal::after{content:"★";position:absolute;top:-1.15em;left:-.5em;color:#f2b400;font-size:1em}
+.fb{min-height:1.6em;font-weight:800;font-size:18px;margin:12px 0 0}.fb.ok{color:var(--green)}.fb.no{color:var(--red)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.kb{display:grid;gap:6px;margin-top:14px;background:#c8d3e8;padding:8px;border-radius:14px}
+.kr{display:flex;gap:6px}
+.key{flex:1 1 0;min-height:48px;border:0;border-radius:9px;background:#fff;color:#1d2b4f;font-weight:800;font-size:18px;box-shadow:0 3px 0 #8d9ec0;cursor:pointer;padding:0 4px;position:relative}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #8d9ec0}
+.key.wide{flex:1.9 1 0;font-size:14px}.key.on{background:var(--sun)}.key.dk{background:#1d2b4f;color:#fff}
+.led{position:absolute;left:8px;top:7px;width:7px;height:7px;border-radius:50%;background:#7f8ca8}.key.on .led{background:#2bd16b;box-shadow:0 0 6px #2bd16b}
+.pad{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;justify-content:center;margin-top:14px}
+.arrows{display:grid;grid-template-columns:repeat(3,64px);gap:6px}.arrows .key,.pad>.key,.he .key{min-height:56px;font-size:24px}
+.pad>.key{flex:none;padding:0 18px;font-size:18px}.he{display:grid;gap:6px}.he .key{width:110px;font-size:18px}
+@media(max-width:600px){.key{font-size:15px;min-height:44px}.kr{gap:4px}.kb{padding:5px}.arrows{grid-template-columns:repeat(3,56px)}}
+.kmrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kmc{border:3px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;min-height:64px;cursor:pointer;text-align:left}
+.kmc b{display:block;font-family:"Baloo 2";font-size:19px;line-height:1.1}.kmc small{color:var(--soft);font-size:14px}
+.kmc.on{border-color:var(--blue);background:var(--blue2)}
+.vkb{margin-top:14px;background:#c8d3e8;border-radius:16px;padding:10px;color:#1d2b4f}
+.kbnote{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-weight:800;font-size:16px;margin-bottom:8px}
+.kbnote button{border:0;border-radius:99px;background:#fff;color:#2b579a;font-weight:800;padding:8px 16px;min-height:44px;cursor:pointer}
+.vkw{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.vmain{flex:1 1 540px;display:grid;gap:5px}.vr{display:flex;gap:5px}
+.vk{flex:1 1 0;min-height:50px;border:0;border-radius:8px;background:#fff;color:#1d2b4f;font-weight:800;font-size:clamp(12px,1.9vw,18px);box-shadow:0 3px 0 #8d9ec0;padding:0 2px;position:relative;cursor:pointer;white-space:nowrap;overflow:hidden}
+.vk.w{font-size:clamp(11px,1.35vw,15px)}.vk.dk{background:#1d2b4f;color:#fff;padding-left:10px}.vk.off{opacity:.45;cursor:default}.vk.on{background:var(--sun);color:#3a2a00}
+.vk.act:active{transform:translateY(2px);box-shadow:0 1px 0 #8d9ec0}
+.vkb .vg.vn{grid-template-columns:repeat(2,minmax(0,1fr))!important}.vside{flex:none;display:grid;gap:14px;align-content:start}
+.vg{display:grid;grid-template-columns:repeat(3,64px);gap:5px}.vg .vk{font-size:14px}.va .vk{font-size:22px}
+.vkb.demo .vk,.vkb.pc .vk{pointer-events:none;min-height:34px;font-size:12px}.vkb.pc .va .vk{font-size:16px}
+.vkb.demo .vk.act,.vkb.pc .vk.act{background:var(--sun);color:#3a2a00;box-shadow:0 3px 0 #c99412,0 0 0 3px #fff;opacity:1}
+.vkb.demo .vg,.vkb.pc .vg{grid-template-columns:repeat(3,50px)}
+.stepn{display:inline-block;background:var(--sun);color:#3a2a00;font-weight:800;border-radius:99px;padding:6px 14px;font-size:15px}
+.ph+.bar{margin:-4px 0 18px}
+.demo{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(14px,3vw,26px)}
+.dhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.spk{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--blue);color:#fff}
+.spk.talk{animation:talk 1s ease-in-out infinite}@keyframes talk{50%{box-shadow:0 0 0 10px light-dark(#2b579a33,#8fb4ff33)}}
+.cap{margin:0;font:700 clamp(19px,2.6vw,24px)/1.35 Nunito,sans-serif;min-height:2.7em}
+.dots{display:flex;gap:6px;margin-left:auto}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--sun)}
+.ddoc{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;padding:10px 4px}
+.dtb{border-radius:8px;margin-bottom:10px}.tbx{display:inline-grid;place-items:center;min-width:44px;height:40px;padding:0 8px;border-radius:8px;border:1px solid #b8c2d6;background:#fff;color:#1b2440;font-size:17px;font-weight:700}
+.tbx.hl{background:var(--sun);border-color:#c99412;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--sun);animation:pop .4s}
+.tbx .dot{display:block;width:22px;height:22px;border-radius:50%}
+#dr svg{vertical-align:-4px}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.yay{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;z-index:51;background:var(--sun);color:#3a2a00;font:800 clamp(30px,6vw,56px)/1.1 "Baloo 2",sans-serif;padding:18px 34px;border-radius:28px;box-shadow:0 8px 0 #c99412,0 20px 40px -10px #0006;display:flex;align-items:center;gap:12px;white-space:nowrap;text-align:center}
+.yay span svg{width:1em;height:1em;fill:#fff;display:block}
+.yay.show{animation:yay 1.5s ease forwards}
+@keyframes yay{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@media(max-width:600px){.yay{white-space:normal;max-width:90vw}}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.opt{text-align:left;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:700;min-height:56px}
+.opt .line{font-size:20px;letter-spacing:0;background:#fff;color:#1b2440;border-radius:6px;padding:6px 8px}
+.opt.right{border-color:var(--green);background:light-dark(#e3f7ec,#12382a)}.opt.wrong{border-color:var(--red);background:light-dark(#fde6e4,#3d1715)}
+.pressing{font-weight:800;color:var(--blue);min-height:1.5em;margin-top:8px}
+.done{text-align:center;background:var(--card);border-radius:24px;padding:clamp(24px,5vw,48px);border:2px solid var(--line)}
+.done h3{font-size:clamp(30px,5vw,44px);color:var(--blue)}.done .big svg{width:clamp(56px,10vw,86px);height:auto;fill:var(--line);margin:14px 4px}.done .big svg.on{fill:var(--sun);animation:pop .5s backwards}
+.done .big svg:nth-child(2){animation-delay:.15s}.done .big svg:nth-child(3){animation-delay:.3s}
+@keyframes pop{from{transform:scale(0)}}
+.done .acts{justify-content:center}
+</style>
+<main id="play" class="wrap hide">
+ <div class="ph"><span class="stepn" id="ms"></span><h2 id="mt"></h2></div><div class="bar"><i id="pb" style="width:0"></i></div>
+ <div id="stage"></div>
+</main>
+
+<style>
+.word{border-radius:8px;overflow:hidden;box-shadow:0 12px 28px -16px #1d2b4f}
+.ribbon{background:#2b579a;color:#fff;padding:6px 12px;font-size:13px;font-weight:700;display:flex;gap:16px}.ribbon span:first-child{border-bottom:2px solid #fff}
+.tools{background:#f3f2f1;border-bottom:1px solid #d0d7e5;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:#1b2440}
+.tools select{min-height:44px;border-radius:8px;border:1px solid #b8c2d6;background:#fff;color:#1b2440;padding:0 8px;font-size:16px}
+.tb{min-width:44px;min-height:44px;border-radius:8px;border:1px solid #b8c2d6;background:#fff;color:#1b2440;font-size:19px;cursor:pointer}
+.tb.on{background:#c7dcf7;border-color:#2b579a}.tb.txt{font-size:14px;font-weight:700;padding:0 10px}
+.sw{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #b8c2d6;cursor:pointer}
+.sep{width:1px;height:30px;background:#cdd5e3;margin:0 4px}
+.doc{background:#fff;color:#1b2440;padding:22px clamp(14px,4vw,44px);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;min-height:180px}
+.doc p{margin:0 0 12px;line-height:1.6}.doc p.t{text-align:center}
+.doc span[data-i]{border-radius:3px;cursor:text}.doc span.sel{background:#b3d4fc}
+.fl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.chk{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.chk h4{margin:0 0 8px;font:800 19px "Baloo 2"}
+.chk li{list-style:none;display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line);font-size:16px}
+.chk ul{margin:0;padding:0}.box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;color:#fff}
+.chk li.ok .box{background:var(--green);border-color:var(--green)}.chk li.ok span:last-child{text-decoration:line-through;color:var(--soft)}
+.tgt{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.tgt h4{margin:0 0 8px;font:800 18px "Baloo 2"}.tgt .doc{touch-action:auto;min-height:0;border-radius:6px;box-shadow:0 0 0 1px #c9d3e6;padding:14px 18px;font-size:.9em}
+@media(max-width:820px){.fl{grid-template-columns:1fr}}
+</style>
+
+<style>
+.res{max-width:760px;margin:0 auto}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,40px)}
+.card h2{font-size:clamp(32px,5vw,46px);color:var(--blue)}
+.tot{font:800 clamp(48px,9vw,80px)/1 "Baloo 2";color:#e0a800;margin:12px 0 4px}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:16px}td,th{padding:9px 6px;border-top:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right;white-space:nowrap}
+.sent{font-weight:800;margin-top:16px;min-height:1.5em}
+</style>
+<main id="end" class="wrap res hide">
+ <div class="card">
+  <h2>Quest results</h2>
+  <p id="rn" style="margin:6px 0 0;font-weight:800;font-size:19px"></p>
+  <div class="tot" id="rt"></div><p id="rp" style="margin:0;color:var(--soft);font-weight:700"></p>
+  <table><thead><tr><th>Mission</th><th>Score</th></tr></thead><tbody id="rb"></tbody></table>
+  <p class="sent" id="ss"></p>
+  <div class="acts"><button class="btn" id="send">Send to my teacher</button><button class="btn ghost" id="copy">Copy results</button><button class="btn ghost" id="newS2">New student</button></div>
+ </div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const EMAIL='sahlaayashath@gmail.com';
+const KEY='wwq-g3';
+const RED='#e03b2f',ORA='#f28c18',BLU='#2f6fd6',GRN='#2a9d55',PUR='#8b4fc9';
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z"/></svg>';
+let S={name:'',cls:'',scores:{},sent:false};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.name)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let handler=null,actx=null,run=0,dRun=0;
+const later=(f,ms)=>{const t=run;setTimeout(()=>{if(t===run)f()},ms)};
+function beep(ok){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,g=actx.createGain();g.connect(actx.destination);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);(ok?[660,880]:[220]).forEach((f,i)=>{const o=actx.createOscillator();o.type=ok?'triangle':'square';o.frequency.value=f;o.connect(g);o.start(t+i*.1);o.stop(t+.35)})}catch(e){}}
+
+/* celebration: confetti + "Well done!" on every correct answer */
+const CV=document.createElement('canvas');CV.className='confetti';document.body.appendChild(CV);
+const POP=document.createElement('div');POP.className='yay';POP.setAttribute('role','status');document.body.appendChild(POP);
+let parts=[],raf=0,popT=0;
+const calm=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function confetti(big){
+ if(calm())return;const W=CV.width=innerWidth,H=CV.height=innerHeight,C=['#ffc93c','#e03b2f','#2f6fd6','#2a9d55','#f28c18','#8b4fc9','#ff7eb6'];
+ const n=big?220:110;
+ for(let i=0;i<n;i++){const left=i%2===0;parts.push({x:left?0:W,y:H*.65,vx:(left?1:-1)*(4+Math.random()*9),vy:-(9+Math.random()*11),g:.32,w:7+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:C[i%C.length],life:0})}
+ if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){const x=CV.getContext('2d');x.clearRect(0,0,CV.width,CV.height);
+ parts=parts.filter(p=>p.y<CV.height+40&&p.life<260);
+ for(const p of parts){p.life++;p.vy+=p.g;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r*2)));x.restore()}
+ raf=parts.length?requestAnimationFrame(tick):0;if(!raf)x.clearRect(0,0,CV.width,CV.height)}
+function yay(msg,big){
+ beep(1);confetti(big);msg=msg||'Well done!';
+ POP.innerHTML=`<span>${STAR}</span>${esc(msg)}`;POP.classList.remove('show');void POP.offsetWidth;POP.classList.add('show');
+ clearTimeout(popT);popT=setTimeout(()=>POP.classList.remove('show'),1500);
+ try{if(window.speechSynthesis&&!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(msg.replace(/!.*/,'!'));u.lang='en-US';u.rate=.95;u.pitch=1.2;if(typeof VOICE!=='undefined'&&VOICE)u.voice=VOICE;speechSynthesis.speak(u)}}catch(e){}
+}
+function fb(id,msg,ok){const e=$(id);e.textContent=msg;e.className='fb '+(ok?'ok':'no')}
+function caretHTML(s,c){return esc(s.slice(0,c))+'<span class="caret"></span>'+esc(s.slice(c))}
+function splitCaret(str){const c=str.indexOf('|');return caretHTML(str.replace('|',''),c)}
+const starsFor=(s,m)=>{const p=s/m;return p>=.9?3:p>=.6?2:1};
+const starRow=(n,cls)=>`<span class="${cls}">${[0,1,2].map(i=>STAR.replace('<svg',`<svg class="${i<n?'on':''}"`)).join('')}</span>`;
+
+function show(id){run++;dRun++;try{speechSynthesis.cancel()}catch(e){}kbRedraw=null;['start','play','end'].forEach(x=>$('#'+x).classList.toggle('hide',x!==id));handler=null;window.scrollTo(0,0);$('#who').textContent=S.name?`${S.name} · ${S.cls}`:''}
+
+
+/* ---------- keyboard: real-looking on tablets, a key guide on computers ---------- */
+let KM='';try{KM=localStorage.getItem('wwq-km')||''}catch(e){}
+if(!KM)KM=(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'tab':'pc';
+let kbRedraw=null;
+function markKM(){document.querySelectorAll('.kmc').forEach(b=>b.classList.toggle('on',b.dataset.km===KM))}
+function setKM(m){KM=m;try{localStorage.setItem('wwq-km',m)}catch(e){}markKM();if(kbRedraw)kbRedraw()}
+const KR1=['`','1','2','3','4','5','6','7','8','9','0','-','='],KR2=[...'qwertyuiop[]\\'],KR3=[..."asdfghjkl;'"],KR4=[...'zxcvbnm,./'];
+function kbHTML(act,o){
+ const k=(n,lab,w,cls)=>{const a=act.has(n);return `<button class="vk ${cls||''} ${n.length>1&&!n.startsWith('Arrow')?'w':''} ${a?'act':'off'} ${o.on&&o.on[n]?'on':''}" style="flex-grow:${w||1}" ${a?`data-k="${esc(n)}"`:'tabindex="-1" aria-hidden="true"'}>${lab}</button>`};
+ const Lk=c=>k(c,esc(o.up&&/[a-z]/.test(c)?c.toUpperCase():c));
+ const note=KM==='tab'?`<span>Tap the keys on this keyboard.</span><button data-km="pc">I have a real keyboard</button>`:`<span>Use your real keyboard! The yellow keys show which keys to press.</span><button data-km="tab">I'm using a tablet</button>`;
+ return `<div class="vkb ${o.mode||KM}">${o.mode?'':`<div class="kbnote">${note}</div>`}<div class="vkw"><div class="vmain">
+  <div class="vr">${KR1.map(Lk).join('')}${k('Backspace','Backspace',2.2)}</div>
+  <div class="vr">${k('Tab','Tab',1.6)}${KR2.map(Lk).join('')}</div>
+  <div class="vr">${k('CapsLock','<i class="led"></i>caps lock',1.9,'dk')}${KR3.map(Lk).join('')}${k('Enter','Enter',2.2)}</div>
+  <div class="vr">${k('Shift','Shift',2.4)}${KR4.map(Lk).join('')}${k('Shift','Shift',2.8)}</div>
+  <div class="vr">${k('Control','Ctrl',1.4)}${k('Alt','Alt',1.4)}${k(' ','',7)}${k('Alt','Alt',1.4)}${k('Control','Ctrl',1.4)}</div>
+ </div><div class="vside"><div class="vg vn">${k('Insert','Insert')}${k('PageUp','Pg Up')}${k('Delete','Delete')}${k('PageDown','Pg Dn')}</div>
+ <div class="vg va"><span></span>${k('ArrowUp','↑')}<span></span>${k('ArrowLeft','←')}${k('ArrowDown','↓')}${k('ArrowRight','→')}</div></div></div></div>`}
+function mountKB(host,act,opts){kbRedraw=()=>{host.innerHTML=kbHTML(act,opts?opts():{})};kbRedraw()}
+
+/* ---------- missions ---------- */
+const MS=[
+ {id:'caps',les:2,t:'Capital letters',d:'Shift and Caps Lock',max:5,ic:'Aa',run:mCaps},
+ {id:'del',les:2,t:'Delete or Backspace?',d:'Remove the extra letter',max:6,ic:'Del',run:mDel},
+ {id:'arrow',les:2,t:'Arrow key adventure',d:'Move the cursor to the star',max:5,ic:'↑↓',run:mArrow},
+ {id:'what',les:2,t:'What happens if…?',d:'Guess, then watch it happen',max:6,ic:'?',dark:1,run:mWhat},
+ {id:'fmt',les:3,t:'Format the words',d:'Size, colour, bold, underline',max:5,ic:'B U',run:mFmt},
+ {id:'water',les:3,t:'Saving Water',d:'Copy the same formatting',max:5,ic:'H₂O',run:mWater},
+ {id:'quiz',les:3,t:'Word Wizard quiz',d:'10 quick questions',max:10,ic:'★',dark:1,run:mQuiz}];
+
+
+function keyClicks(el){el.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&handler)handler.key(b.dataset.k,null)})}
+
+/* 1. Capital letters */
+function mCaps(el,done){
+ const W=[['CAT','Turn on Caps Lock, or hold Shift for each letter.'],['Ali','A name starts with a capital: Shift + a, then small l and i.'],['RECYCLING','A long word. Turn Caps Lock on!'],['Water','Shift + w for the capital W, then small letters.'],['SCHOOL','All capital letters.']];
+ let i=0,t='',sh=false,lk=false,sc=0,miss=false,busy=false;
+ el.innerHTML=`<div class="learn"><div class="tip"><span class="num">1</span><span>Press <b>Shift</b> + a letter to type <b>one</b> capital letter. <b class="r">Shift + a = A</b></span></div><div class="tip"><span class="num">2</span><span>Press <b>Caps Lock</b> once. Now <b>all</b> letters are capitals. Press it again to turn it off.</span></div></div>
+ <p class="ask">Type this word:<span class="target" id="cw"></span><span class="count" id="cn"></span></p>
+ <div class="page"><div class="line" id="ce"></div></div><div id="ck"></div>
+ <div class="acts"><button class="btn sun" id="cc">Check</button></div><p class="fb" id="cf"></p>`;
+
+
+ const CAPS=new Set([...'abcdefghijklmnopqrstuvwxyz','Shift','CapsLock','Backspace','Enter']);mountKB($('#ck'),CAPS,()=>({up:sh!==lk,on:{CapsLock:lk,Shift:sh}}));const kb=()=>kbRedraw&&kbRedraw();
+ function draw(){$('#cw').textContent=W[i][0];$('#cn').textContent=`${i+1} of ${W.length}`;$('#ce').innerHTML=caretHTML(t,t.length);kb()}
+ function check(){if(busy)return;const w=W[i][0];
+  if(t===w){busy=true;yay();if(!miss)sc++;fb('#cf','Correct! Well done.',1);i++;later(()=>{busy=false;miss=false;t='';sh=false;if(i===W.length)done(sc);else{draw();$('#cf').textContent=''}},900)}
+  else{beep(0);miss=true;fb('#cf',(t.toUpperCase()===w.toUpperCase()?'The letters are right, but check the capitals! ':'Not quite. ')+W[i][1])}}
+ handler={key(k,e){
+  if(e&&e.getModifierState){const m=e.getModifierState('CapsLock');if(m!==lk){lk=m;kb()}}
+  if(k==='Shift'){if(!e){sh=!sh;kb()}return true}
+  if(k==='CapsLock'){if(!e)lk=!lk;kb();return true}
+  if(k==='Backspace'){t=t.slice(0,-1);draw();return true}
+  if(k==='Enter'){check();return true}
+  if(/^[a-z]$/i.test(k)){if(t.length<14){t+=e?k:(sh!==lk?k.toUpperCase():k);if(!e)sh=false;draw()}return true}
+  return false}};
+ keyClicks(el);$('#cc').onclick=check;draw();
+}
+
+/* 2. Delete or Backspace */
+function mDel(el,done){
+ const R=[['RECYCXLING',5,'RECYCLING'],['SCHOOLL',7,'SCHOOL'],['KMOUSE',0,'MOUSE'],['KEYBOARDZ',9,'KEYBOARD'],['PAPQER',3,'PAPER'],['WATXER',2,'WATER']];
+ let i=0,t='',c=0,sc=0,miss=false,busy=false;
+ el.innerHTML=`<div class="learn"><div class="tip"><span class="num">1</span><span><b class="r">Delete</b> removes the letter <b>after</b> the cursor (on its right).</span></div><div class="tip"><span class="num">2</span><span><b class="r">Backspace</b> removes the letter <b>before</b> the cursor (on its left).</span></div></div>
+ <p class="ask">Remove the extra letter to make:<span class="target" id="dw"></span><span class="count" id="dn"></span></p>
+ <div class="page"><div class="line" id="de"></div></div>
+ <div id="dk"></div>
+ <p class="fb" id="df"></p>`;
+ function load(){t=R[i][0];c=R[i][1];busy=false;draw()}
+ function draw(){$('#dw').textContent=R[i][2];$('#dn').textContent=`${i+1} of ${R.length}`;$('#de').innerHTML=caretHTML(t,c)}
+ handler={key(k){
+  if(busy)return true;
+  if(k==='ArrowLeft'){if(c>0)c--}else if(k==='ArrowRight'){if(c<t.length)c++}
+  else if(k==='Delete'){if(c<t.length)t=t.slice(0,c)+t.slice(c+1)}
+  else if(k==='Backspace'){if(c>0){t=t.slice(0,c-1)+t.slice(c);c--}}
+  else return false;
+  draw();const g=R[i][2];
+  if(t===g){busy=true;yay();if(!miss)sc++;fb('#df','Yes! The word is fixed.',1);i++;miss=false;later(()=>{$('#df').textContent='';i<R.length?load():done(sc)},1000)}
+  else if(t.length<=g.length){busy=true;beep(0);miss=true;fb('#df','Oops, a good letter was deleted. Is the extra letter before or after the cursor? Try again.');later(load,1800)}
+  return true}};
+ mountKB($('#dk'),new Set(['Backspace','Delete','ArrowLeft','ArrowRight']));keyClicks(el);load();
+}
+
+/* shared lines for cursor missions */
+const LINES=['Today we learn about','personal data. Keep','your name and address','safe on the internet.'];
+const AR=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+function move(p,k){let r=p.r,c=p.c;const L=LINES;
+ if(k==='ArrowLeft'){if(c>0)c--;else if(r>0){r--;c=L[r].length}}
+ else if(k==='ArrowRight'){if(c<L[r].length)c++;else if(r<L.length-1){r++;c=0}}
+ else if(k==='ArrowUp'){if(r>0){r--;c=Math.min(c,L[r].length)}}
+ else if(k==='ArrowDown'){if(r<L.length-1){r++;c=Math.min(c,L[r].length)}}
+ return{r,c}}
+function bfs(a,b,keys){const q=[[a,0]],seen=new Set([a.r+','+a.c]);while(q.length){const[p,d]=q.shift();if(p.r===b.r&&p.c===b.c)return d;for(const k of keys){const n=move(p,k),id=n.r+','+n.c;if(!seen.has(id)){seen.add(id);q.push([n,d+1])}}}return 99}
+function gridHTML(p,g){return LINES.map((L,y)=>{let h='';for(let x=0;x<=L.length;x++){if(y===p.r&&x===p.c)h+='<span class="caret"></span>';else if(g&&y===g.r&&x===g.c)h+='<span class="goal"></span>';if(x<L.length)h+=esc(L[x])}return `<div class="gl"><span class="ln">${y+1}</span>${h}</div>`}).join('')}
+const arrowPad=`<div class="arrows"><span></span><button class="key" data-k="ArrowUp" aria-label="Up arrow">↑</button><span></span><button class="key" data-k="ArrowLeft" aria-label="Left arrow">←</button><button class="key" data-k="ArrowDown" aria-label="Down arrow">↓</button><button class="key" data-k="ArrowRight" aria-label="Right arrow">→</button></div>`;
+
+/* 3. Arrow keys */
+function mArrow(el,done){
+ const T=[{r:0,c:6},{r:2,c:10},{r:3,c:0},{r:1,c:15},{r:3,c:21}];
+ let p={r:0,c:0},i=0,n=0,best=0,sc=0,busy=false;
+ el.innerHTML=`<div class="learn"><div class="tip"><span class="num">1</span><span>The <b>4 arrow keys</b> move the cursor up, down, left and right.</span></div><div class="tip"><span class="num">2</span><span>Move the red cursor to the yellow <b style="color:#e0a800">★</b>. Use as few moves as you can!</span></div></div>
+ <p class="ask">Round <span id="an"></span><span class="count" id="am"></span></p>
+ <div class="page" id="ag"></div><div id="ak"></div><p class="fb" id="af"></p>`;
+ function load(){n=0;best=bfs(p,T[i],AR);busy=false;draw()}
+ function draw(){$('#an').textContent=`${i+1} of ${T.length}`;$('#am').textContent=`Moves: ${n} · Best: ${best}`;$('#ag').innerHTML=gridHTML(p,T[i])}
+ handler={key(k){if(busy)return true;if(!AR.includes(k))return false;p=move(p,k);n++;draw();
+  if(p.r===T[i].r&&p.c===T[i].c){busy=true;yay();const ok=n<=best+2;if(ok)sc++;fb('#af',ok?'Perfect path! You reached the star.':'You made it! Try to use fewer moves next time.',ok);i++;later(()=>{$('#af').textContent='';i<T.length?load():done(sc)},1000)}
+  return true}};
+ mountKB($('#ak'),new Set(AR));keyClicks(el);load();
+}
+
+/* 5. What happens if...? */
+function sim(str,keys){let c=str.indexOf('|'),t=str.replace('|',''),lk=false;
+ for(const k of keys){
+  if(k==='Backspace'){if(c>0){t=t.slice(0,c-1)+t.slice(c);c--}}
+  else if(k==='Delete'){if(c<t.length)t=t.slice(0,c)+t.slice(c+1)}
+  else if(k==='Enter'){t=t.slice(0,c)+'\n'+t.slice(c);c++}
+  else if(k==='CapsLock')lk=!lk;
+  else{const ch=lk?k.toUpperCase():k;t=t.slice(0,c)+ch+t.slice(c);c++}}
+ return t.slice(0,c)+'|'+t.slice(c)}
+function mWhat(el,done){
+ const Q=[
+  {s:'Today we go| home.',k:['Backspace','Backspace','Backspace'],q:'What happens if you press Backspace 3 times?',x:['Today we go|me.','Today we go home.|']},
+  {s:"of yourself. |It's safe.",k:['Delete','Delete','Delete','Delete'],q:'What happens if you press Delete 4 times?',x:["of yourse|It's safe.","|of yourself. It's safe."]},
+  {s:'We are going| to talk.',k:['Enter'],q:'What happens if you press Enter?',x:['We are going to talk.|','We are goin| to talk.']},
+  {s:'Sav|ving water',k:['Delete'],q:'What happens if you press Delete once?',x:['Sa|ving water','Savving water|']},
+  {s:'My nam|e is Ali.',k:['Backspace','Backspace'],q:'What happens if you press Backspace 2 times?',x:['My nam|is Ali.','|My name is Ali.']},
+  {s:'|',k:['CapsLock','s','u','n'],q:'You press Caps Lock, then type s, u, n. What do you see?',x:['sun|','Sun|']}];
+ let i=0,sc=0;
+ function load(){const q=Q[i],right=sim(q.s,q.k),ops=shuffle([right,...q.x]);
+  el.innerHTML=`<p class="ask">${i+1}. ${esc(q.q)}<span class="count">${i+1} of ${Q.length}</span></p>
+  <div class="page"><div class="line sm" id="wd">${splitCaret(q.s).replace(/\n/g,'<br>')}</div></div><p class="pressing" id="wp"></p>
+  <p style="margin:6px 0 0;font-weight:700;color:var(--soft)">Choose what the page will look like:</p>
+  <div class="opts">${ops.map((o,j)=>`<button class="opt" data-o="${j}"><div class="line">${splitCaret(o)}</div></button>`).join('')}</div>
+  <p class="fb" id="wf"></p><div class="acts hide" id="wa"><button class="btn sun" id="wn">${i<Q.length-1?'Next question':'Finish'}</button></div>`;
+  el.querySelectorAll('.opt .line').forEach(d=>d.innerHTML=d.innerHTML.replace(/\n/g,'<br>'));
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+   const ok=ops[+b.dataset.o]===right;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(ops[+x.dataset.o]===right)x.classList.add('right')});
+   if(!ok)b.classList.add('wrong');if(ok)sc++;ok?yay():beep(0);fb('#wf',ok?'Correct! Watch it happen:':'Not this one. Watch what really happens:',ok);
+   let j=0;const step=()=>{j++;$('#wd').innerHTML=splitCaret(sim(q.s,q.k.slice(0,j))).replace(/\n/g,'<br>');$('#wp').textContent=`Pressing ${q.k[j-1]}${q.k.length>1?` (${j} of ${q.k.length})`:''}`;if(j<q.k.length)later(step,650);else $('#wa').classList.remove('hide')};later(step,500)});
+  $('#wn').onclick=()=>{i++;i<Q.length?load():done(sc)};
+ }
+ load();
+}
+
+/* formatting editor */
+const SIZES=[11,14,18,24,32];
+const COLS=[['',"Black"],[RED,'Red'],[ORA,'Orange'],[BLU,'Blue'],[GRN,'Green'],[PUR,'Purple']];
+const norm=x=>x.toLowerCase().replace(/[^a-z']/g,'');
+function makeWords(P){const W=[];P.forEach((p,pi)=>p.text.split(' ').forEach(w=>W.push({w,p:pi,base:p.z,s:{b:0,i:0,u:0,z:p.z,c:''}})));return W}
+function find(W,pi,phrase){const ws=W.filter(w=>w.p===pi),ph=phrase.split(' ').map(norm);for(let a=0;a+ph.length<=ws.length;a++){if(ph.every((x,k)=>norm(ws[a+k].w)===x))return ws.slice(a,a+ph.length)}return[]}
+function wordsHTML(P,W,lo,hi){return P.map((p,pi)=>`<p class="${p.title?'t':''}">${W.map((w,i)=>w.p!==pi?null:`<span data-i="${i}" class="${i>=lo&&i<=hi?'sel':''}" style="font-size:${w.s.z*1.25}px;${w.s.b?'font-weight:700;':''}${w.s.i?'font-style:italic;':''}${w.s.u?'text-decoration:underline;':''}${w.s.c?'color:'+w.s.c:''}">${esc(w.w)}</span>`).filter(x=>x!==null).join(' ')}</p>`).join('')}
+function editor(host,P,tasks,onChange){
+ const W=makeWords(P);let a=-1,b=-1,drag=false;
+ host.innerHTML=`<div class="word"><div class="ribbon"><span>Home</span><span>Insert</span><span>Layout</span><span>View</span></div>
+ <div class="tools"><select id="fz" aria-label="Font size"><option value="">Size</option>${SIZES.map(z=>`<option>${z}</option>`).join('')}</select><span class="sep"></span>
+ <button class="tb" data-f="b" title="Bold"><b>B</b></button><button class="tb" data-f="i" title="Italic"><i style="font-family:Georgia">I</i></button><button class="tb" data-f="u" title="Underline"><u>U</u></button><span class="sep"></span>
+ ${COLS.map(([c,n])=>`<button class="sw" data-c="${c}" title="${n}" aria-label="${n} colour" style="background:${c||'#1b2440'}"></button>`).join('')}<span class="sep"></span><button class="tb txt" data-f="x">Clear</button></div>
+ <div class="doc" id="doc"></div></div><p class="fb" id="ef"></p>`;
+ const doc=host.querySelector('#doc');
+ const lo=()=>Math.min(a,b),hi=()=>Math.max(a,b),sel=()=>a<0?[]:W.slice(lo(),hi()+1);
+ function render(){doc.innerHTML=wordsHTML(P,W,a<0?-1:lo(),a<0?-2:hi());state()}
+ function paint(){doc.querySelectorAll('[data-i]').forEach(s=>{const i=+s.dataset.i;s.classList.toggle('sel',a>=0&&i>=lo()&&i<=hi())});state()}
+ function state(){const s=sel();['b','i','u'].forEach(f=>host.querySelector(`[data-f="${f}"]`).classList.toggle('on',s.length>0&&s.every(w=>w.s[f])));const zs=[...new Set(s.map(w=>w.s.z))];host.querySelector('#fz').value=zs.length===1?String(zs[0]):''}
+ function apply(f,v){const s=sel();if(!s.length){fb('#ef','First select the word you want to format. Tap a word, or drag across words.');beep(0);return}
+  $('#ef').textContent='';
+  if(f==='b'||f==='i'||f==='u'){const all=s.every(w=>w.s[f]);s.forEach(w=>w.s[f]=all?0:1)}
+  else if(f==='z')s.forEach(w=>w.s.z=v);else if(f==='c')s.forEach(w=>w.s.c=v);
+  else if(f==='x')s.forEach(w=>w.s={b:0,i:0,u:0,z:w.base,c:''});
+  render();onChange(W)}
+ doc.addEventListener('pointerdown',e=>{const s=e.target.closest('[data-i]');if(!s){a=b=-1;paint();return}e.preventDefault();drag=true;a=b=+s.dataset.i;paint()});
+ doc.addEventListener('pointermove',e=>{if(!drag)return;const el=document.elementFromPoint(e.clientX,e.clientY),s=el&&el.closest&&el.closest('[data-i]');if(s&&doc.contains(s)&&+s.dataset.i!==b){b=+s.dataset.i;paint()}});
+ window.addEventListener('pointerup',()=>{drag=false});
+ host.querySelector('.tools').addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-c]');if(!t)return;if(t.dataset.f)apply(t.dataset.f);else apply('c',t.dataset.c)});
+ host.querySelector('#fz').addEventListener('change',e=>{if(e.target.value)apply('z',+e.target.value)});
+ render();return W;
+}
+function checklist(host,tasks,W){const ok=tasks.map(t=>t.ok(W));host.innerHTML=`<h4>Your jobs · ${ok.filter(Boolean).length} of ${tasks.length}</h4><ul>${tasks.map((t,i)=>`<li class="${ok[i]?'ok':''}"><span class="box">${ok[i]?'✓':''}</span><span>${t.t}</span></li>`).join('')}</ul>`;return ok.filter(Boolean).length}
+const all=(ws,f)=>ws.length>0&&ws.every(f);
+
+/* 6. Format the words */
+function mFmt(el,done){
+ const P=[{text:'Using the Internet',z:18,title:1},{text:"Today, we're going to talk about something very important: why it's crucial not to give out personal data on the internet. Personal data includes information about yourself, like your full name, address, phone number, school name and even pictures of yourself. It's essential to protect this information to ensure your safety and privacy.",z:14}];
+ const T=[
+  {t:'Make the title <b>Using the Internet</b> bigger: size 24 or more.',ok:W=>all(find(W,0,'using the internet'),w=>w.s.z>=24)},
+  {t:'Colour the title <b style="color:'+RED+'">red</b>.',ok:W=>all(find(W,0,'using the internet'),w=>w.s.c===RED)},
+  {t:'Colour the word <b>Today</b> <b style="color:'+ORA+'">orange</b>.',ok:W=>all(find(W,1,'today'),w=>w.s.c===ORA)},
+  {t:'Make <b>very important</b> bold.',ok:W=>all(find(W,1,'very important'),w=>w.s.b)},
+  {t:'Underline <u>even pictures of yourself</u>.',ok:W=>all(find(W,1,'even pictures of yourself'),w=>w.s.u)}];
+ el.innerHTML=`<div class="learn"><div class="tip"><span class="num">1</span><span>Formatting means changing the <b>size</b>, the <b>colour</b>, making words <b>bold</b> or <u>underlined</u>.</span></div><div class="tip"><span class="num">2</span><span>Always remember to <b class="r">select the word</b> first, then click the button.</span></div></div>
+ <div class="fl"><div id="ed"></div><div><div class="chk" id="ck"></div><div class="acts"><button class="btn sun" id="fin">I'm finished</button></div></div></div>`;
+ let sc=0;const upd=W=>{const n=checklist($('#ck'),T,W);if(n>sc)yay(n===T.length?"Well done! All jobs finished!":"Well done!");sc=n};
+ const W=editor($('#ed'),P,T,upd);upd(W);$('#fin').onclick=()=>done(sc);
+}
+
+/* 7. Saving Water */
+function mWater(el,done){
+ const P=[{text:'Saving Water',z:14,title:1},{text:"It's important to save water because every drop counts! Water is a precious resource that we need for drinking, bathing and growing food. When we save water, we help protect our planet. Remember to turn off the tap while brushing your teeth.",z:14},{text:'By using water wisely, we can make a big difference.',z:14}];
+ const T=[
+  {t:'Title <b>Saving Water</b>: red, bold, size 24 or more.',ok:W=>all(find(W,0,'saving water'),w=>w.s.c===RED&&w.s.b&&w.s.z>=24),set:W=>find(W,0,'saving water').forEach(w=>Object.assign(w.s,{c:RED,b:1,z:24}))},
+  {t:'<b>every drop</b>: green and underlined.',ok:W=>all(find(W,1,'every drop'),w=>w.s.c===GRN&&w.s.u),set:W=>find(W,1,'every drop').forEach(w=>Object.assign(w.s,{c:GRN,u:1}))},
+  {t:'The word <b>Water</b> at the start of sentence 2: orange, size 18 or more.',ok:W=>all(find(W,1,'water is').slice(0,1),w=>w.s.c===ORA&&w.s.z>=18),set:W=>find(W,1,'water is').slice(0,1).forEach(w=>Object.assign(w.s,{c:ORA,z:18}))},
+  {t:'<b>When we save water</b>: blue and italic.',ok:W=>all(find(W,1,'when we save water'),w=>w.s.c===BLU&&w.s.i),set:W=>find(W,1,'when we save water').forEach(w=>Object.assign(w.s,{c:BLU,i:1}))},
+  {t:'The last sentence: blue, bold, size 18 or more.',ok:W=>all(W.filter(w=>w.p===2),w=>w.s.c===BLU&&w.s.b&&w.s.z>=18),set:W=>W.filter(w=>w.p===2).forEach(w=>Object.assign(w.s,{c:BLU,b:1,z:18}))}];
+ const Wt=makeWords(P);T.forEach(t=>t.set(Wt));
+ el.innerHTML=`<div class="learn"><div class="tip"><span class="num">1</span><span>Saving water is very important. Look at the document below.</span></div><div class="tip"><span class="num">2</span><span>Reproduce <b>the same formatting</b> on your page. Your job list ticks when it matches.</span></div></div>
+ <div class="tgt"><h4>Copy this formatting</h4><div class="doc">${wordsHTML(P,Wt,-1,-2)}</div></div>
+ <div class="fl"><div id="ed"></div><div><div class="chk" id="ck"></div><div class="acts"><button class="btn sun" id="fin">I'm finished</button></div></div></div>`;
+ let sc=0;const upd=W=>{const n=checklist($('#ck'),T,W);if(n>sc)yay(n===T.length?"Well done! All jobs finished!":"Well done!");sc=n};
+ const W=editor($('#ed'),P,T,upd);upd(W);$('#fin').onclick=()=>done(sc);
+}
+
+/* 8. Quiz */
+function mQuiz(el,done){
+ const Q=[
+  ['Which key do you hold to type ONE capital letter?','Shift',['Enter','Delete','Tab']],
+  ['What does Caps Lock do?','Types all letters in capitals',['Deletes letters','Moves the cursor','Saves the document']],
+  ['To delete a letter AFTER the cursor, press…','Delete',['Backspace','Enter','Shift']],
+  ['To delete a letter BEFORE the cursor, press…','Backspace',['Delete','Tab','Caps Lock']],
+  ['What does the blinking cursor show?','Where the next letter will be typed',['The size of the words','The colour of the words','The end of the lesson']],
+  ['Which key moves the words after the cursor to a new line?','Enter',['Shift','Delete','Caps Lock']],
+  ['Which keys move the cursor up, down, left and right?','The 4 arrow keys',['Shift and Caps Lock','Tab and Enter','Delete and Backspace']],
+  ['What must you do BEFORE you make a word bold?','Select the word',['Press Enter','Press Caps Lock','Close the document']],
+  ['Which button makes words underlined?','U',['B','I','A']],
+  ['Formatting a document means…','Changing the size, colour, bold and underline of words',['Deleting all the words','Typing faster','Turning off the computer']]];
+ const qs=shuffle(Q);let i=0,sc=0;
+ function load(){const[q,a,x]=qs[i],ops=shuffle([a,...x]);
+  el.innerHTML=`<p class="ask">${i+1}. ${esc(q)}<span class="count">${i+1} of ${qs.length}</span></p><div class="opts">${ops.map(o=>`<button class="opt" data-v="${esc(o)}">${o==='U'?'<u>U</u> button':o==='B'?'<b>B</b> button':o==='I'?'<i>I</i> button':o==='A'?'A button':esc(o)}</button>`).join('')}</div><p class="fb" id="qf"></p><div class="acts hide" id="qa"><button class="btn sun" id="qn">${i<qs.length-1?'Next question':'Finish'}</button></div>`;
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===a;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===a)x.classList.add('right')});if(!ok)b.classList.add('wrong');if(ok)sc++;ok?yay():beep(0);fb('#qf',ok?'Correct!':'The right answer is: '+a,ok);$('#qa').classList.remove('hide')});
+  $('#qn').onclick=()=>{i++;i<qs.length?load():done(sc)}}
+ load();
+}
+
+/* ---------- flow: voice demo, then activity, then the next one ---------- */
+const nextIdx=()=>MS.findIndex(m=>!S.scores[m.id]);
+function header(i,label){$('#ms').textContent=`Activity ${i+1} of ${MS.length}${label?' · '+label:''}`;$('#mt').textContent=MS[i].t;$('#pb').style.width=(i/MS.length*100)+'%'}
+let VOICE=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();VOICE=v.find(x=>/en[-_]GB/i.test(x.lang)&&/female|libby|sonia|serena|google uk english female/i.test(x.name))||v.find(x=>/samantha|google us english|aria|jenny|zira/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(text,cb){
+ const r=run,d=dRun;let fired=false;const end=()=>{if(fired)return;fired=true;clearTimeout(fb);if(r===run&&d===dRun)cb()};
+ const fb=setTimeout(end,2600+text.length*95);
+ try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.88;u.pitch=1.1;if(VOICE)u.voice=VOICE;u.onend=()=>setTimeout(end,450);speechSynthesis.speak(u)}catch(e){}
+}
+const pg=str=>`<div class="line sm">${splitCaret(str).replace(/\n/g,'<br>')}</div>`;
+const gd=(p,g)=>gridHTML(p,g);
+const TB=h=>`<div class="tools dtb"><span class="tbx ${h==='z'?'hl':''}">Size 24</span><span class="tbx ${h==='b'?'hl':''}"><b>B</b></span><span class="tbx ${h==='i'?'hl':''}"><i>I</i></span><span class="tbx ${h==='u'?'hl':''}"><u>U</u></span><span class="tbx ${h==='c'?'hl':''}"><i class="dot" style="background:${RED}"></i></span></div>`;
+function fdoc(f,h){const st=`${/b/.test(f)?'font-weight:700;':''}${/u/.test(f)?'text-decoration:underline;':''}${/c/.test(f)?'color:'+RED+';':''}font-size:${/z/.test(f)?34:22}px;${/s/.test(f)?'background:#b3d4fc;':''}`;return TB(h)+`<div class="ddoc"><p style="text-align:center;margin:0 0 8px"><span style="${st}">Using the Internet</span></p><p style="margin:0;font-size:16px">Today, we're going to talk about something very important.</p></div>`}
+const WT=`<div class="ddoc"><p style="text-align:center;margin:0 0 8px;color:${RED};font-weight:700;font-size:30px">Saving Water</p><p style="margin:0 0 8px;font-size:16px">It's important to save water because <span style="color:${GRN};text-decoration:underline">every drop</span> counts! <span style="color:${ORA};font-size:22px">Water</span> is precious. <i style="color:${BLU}">When we save water</i>, we help protect our planet.</p><p style="margin:0;color:${BLU};font-weight:700;font-size:20px">By using water wisely, we can make a big difference.</p></div>`;
+const DEMOS={
+ caps:[{say:"Hello Word Wizard! Let's learn how to type capital letters.",html:pg('|')},
+  {say:"To type one capital letter, hold Shift and press the letter. Shift plus A makes a capital A.",html:pg('A|'),keys:['Shift','a']},
+  {say:"To type all the letters in capitals, press Caps Lock once. The little light turns on.",html:pg('A|'),keys:['CapsLock'],on:{CapsLock:1}},
+  {say:"Now every letter is a capital. C. A. T. Cat!",html:pg('A CAT|'),keys:['c','a','t'],on:{CapsLock:1}},
+  {say:"Press Caps Lock again to turn it off. Now it's your turn! Type each word with the right capitals, then press Check.",html:pg('A CAT|'),keys:['CapsLock']}],
+ del:[{say:"This red line is the cursor. It shows where you are typing.",html:pg('RECYC|XLING')},
+  {say:"The Delete key removes the letter after the cursor. That is the letter on its right.",html:pg('RECYC|XLING'),keys:['Delete']},
+  {say:"Press Delete, and the X is gone. Recycling!",html:pg('RECYC|LING'),keys:['Delete']},
+  {say:"The Backspace key removes the letter before the cursor. That is the letter on its left.",html:pg('SCHOOLL|'),keys:['Backspace']},
+  {say:"Press Backspace, and the extra L is gone. Now you try! Look carefully. Is the extra letter before or after the cursor?",html:pg('SCHOOL|'),keys:['Backspace']}],
+ arrow:[{say:"You can move the cursor with the four arrow keys.",html:gd({r:0,c:0}),keys:AR},
+  {say:"The right arrow moves the cursor to the right.",html:gd({r:0,c:3}),keys:['ArrowRight']},
+  {say:"The down arrow moves it down to the next line.",html:gd({r:1,c:3}),keys:['ArrowDown']},
+  {say:"The left arrow moves left, and the up arrow moves up.",html:gd({r:0,c:2}),keys:['ArrowLeft','ArrowUp']},
+  {say:"Now move the red cursor to the yellow star. Try to use as few moves as you can!",html:gd({r:0,c:2},{r:0,c:6}),keys:AR}],
+ what:[{say:"In this activity, you guess what happens when you press a key.",html:pg('We are going| to talk.')},
+  {say:"If you press Enter, the words after the cursor move down to a new line.",html:pg('We are going\n| to talk.'),keys:['Enter']},
+  {say:"If you press Backspace three times, three letters before the cursor are deleted.",html:pg('Today we go| home.'),keys:['Backspace']},
+  {say:"Like this. Choose your answer, then watch it happen!",html:pg('Today we| home.'),keys:['Backspace']}],
+ fmt:[{say:"Formatting makes a document look attractive. We can change the size and colour of words, and make them bold or underlined.",html:fdoc('')},
+  {say:"First, always select the word. Tap it, or drag across the words.",html:fdoc('s')},
+  {say:"Click B to make the words bold.",html:fdoc('sb','b')},
+  {say:"Click U to underline them.",html:fdoc('sbu','u')},
+  {say:"Click a colour, like red.",html:fdoc('sbuc','c')},
+  {say:"Choose a bigger size. Now do the jobs in your list. Each job ticks when you get it right!",html:fdoc('bucz','z')}],
+ water:[{say:"Saving water is very important! Look at this document.",html:WT},
+  {say:"The title is red, bold and big. Every drop is green and underlined. The word Water is orange and bigger.",html:WT},
+  {say:"When we save water is blue and italic, and the last sentence is blue and bold.",html:WT},
+  {say:"Your job is to copy the same formatting onto your page. Remember: select first, then format!",html:WT}],
+ quiz:[{say:"Well done, Word Wizard! You learned about Shift, Caps Lock, Delete, Backspace, Enter, the arrow keys, and formatting.",html:'<div class="line sm" style="text-align:center">Shift · Caps Lock · Delete · Backspace · Enter · Arrows · <b>Bold</b> · <u>Underline</u></div>'},
+  {say:"Now answer ten quick questions. Good luck!",html:'<div class="line sm" style="text-align:center">10 questions</div>'}]};
+const SPK='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function demo(i){
+ if(i<0||i>=MS.length){results();return}
+ const m=MS[i],steps=DEMOS[m.id],useKb=['caps','del','arrow','home','what'].includes(m.id);
+ show('play');header(i,'Watch and listen');
+ const st=$('#stage');
+ st.innerHTML=`<div class="demo"><div class="dhead"><span class="spk" id="dspk">${SPK}</span><p class="cap" id="dc"></p></div><div class="page" id="dp"></div>${useKb?'<div id="dkb"></div>':''}
+ <div class="acts"><button class="btn ghost" id="dr">${SPK.replace('30','20').replace('30','20')} Listen again</button><button class="btn sun hide" id="ds">Start activity →</button><span class="dots" id="dd"></span></div></div>`;
+ function at(j){
+  if(j>=steps.length){$('#ds').classList.remove('hide');$('#dspk').classList.remove('talk');return}
+  const s=steps[j];$('#dc').textContent=s.say;$('#dp').innerHTML=s.html;
+  if(useKb)$('#dkb').innerHTML=kbHTML(new Set(s.keys||[]),{on:s.on||{},mode:'demo'});
+  $('#dd').innerHTML=steps.map((_,k)=>`<i class="${k<=j?'on':''}"></i>`).join('');
+  $('#dspk').classList.add('talk');speak(s.say,()=>at(j+1));
+ }
+ const play=()=>{dRun++;try{speechSynthesis.cancel()}catch(e){}at(0)};
+ $('#dr').onclick=play;$('#ds').onclick=()=>startAct(i);play();
+}
+function startAct(i){
+ const m=MS[i];show('play');header(i,'Your turn');const st=$('#stage');st.innerHTML='';
+ m.run(st,score=>{
+  handler=null;S.scores[m.id]={s:score,m:m.max};save();yay("Well done!",1);
+  const n=starsFor(score,m.max),last=i===MS.length-1;
+  $('#pb').style.width=((i+1)/MS.length*100)+'%';
+  st.innerHTML=`<div class="done"><h3>${n===3?'Amazing work!':n===2?'Great job!':'Activity complete!'}</h3>${starRow(n,'big')}<p style="font-size:20px;font-weight:800;margin:0">You scored ${score} out of ${m.max}</p><p style="color:var(--soft);font-weight:700">${last?'Getting your results ready…':'The next activity starts in a moment…'}</p><div class="acts"><button class="btn sun" id="nx">${last?'See my results':'Next: '+MS[i+1].t+' →'}</button></div></div>`;
+  const go=()=>last?results():demo(i+1);$('#nx').onclick=go;later(go,3500);
+ });
+}
+/* ---------- results ---------- */
+function totals(){let s=0,m=0;MS.forEach(x=>{m+=x.max;const r=S.scores[x.id];if(r)s+=r.s});return{s,m,p:Math.round(s/m*100),n:MS.filter(x=>S.scores[x.id]).length}}
+function summary(){const t=totals();return `Word Wizard Quest – Grade 3\nStudent: ${S.name}\nClass: ${S.cls}\nTotal: ${t.s}/${t.m} (${t.p}%)\n`+MS.map(m=>{const r=S.scores[m.id];return `${m.t}: ${r?r.s+'/'+r.m:'not played'}`}).join('\n')}
+function results(){
+ show('end');const t=totals();
+ $('#rn').textContent=`${S.name} · Class ${S.cls}`;$('#rt').textContent=`${t.s} / ${t.m}`;
+ $('#rp').textContent=`${t.p}% · ${t.n} of ${MS.length} missions played`;
+ $('#rb').innerHTML=MS.map(m=>{const r=S.scores[m.id];return `<tr><td>${m.t}</td><td>${r?starRow(starsFor(r.s,r.m),'st')+' '+r.s+' / '+r.m:'Not played'}</td></tr>`}).join('');
+ $('#ss').textContent=S.sent?'Your results were already sent to your teacher.':t.n<MS.length?'Finish all missions, then send your results to your teacher.':'';
+ if(t.n===MS.length&&!S.sent)send();
+}
+async function send(){
+ const t=totals(),st=$('#ss');st.style.color='';st.textContent='Sending your results to your teacher…';
+ const body={_subject:`Word Wizard Quest – ${S.name} (${S.cls})`,_template:'table',_captcha:'false',Student:S.name,Class:S.cls,Grade:'Grade 3',Total:`${t.s}/${t.m}`,Percent:t.p+'%',Missions_played:`${t.n}/${MS.length}`,Date:new Date().toLocaleString()};
+ MS.forEach(m=>{const r=S.scores[m.id];body[m.t]=r?`${r.s}/${r.m}`:'not played'});
+ try{const r=await fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;S.sent=true;save();st.style.color='var(--green)';st.textContent='Sent! Your teacher has your results.'}
+ catch(e){
+  /* backup: a normal FormSubmit form post into a hidden frame */
+  try{
+   let fr=$('#fsf');if(!fr){fr=document.createElement('iframe');fr.name='fsf';fr.id='fsf';fr.style.display='none';document.body.appendChild(fr)}
+   const f=document.createElement('form');f.method='POST';f.action='https://formsubmit.co/'+EMAIL;f.target='fsf';f.style.display='none';
+   Object.entries(body).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)});
+   document.body.appendChild(f);f.submit();f.remove();
+   S.sent=true;save();st.style.color='var(--green)';st.textContent='Sent to your teacher. If your teacher does not get it, show this screen.';
+  }catch(e2){st.style.color='var(--red)';st.textContent='Could not send from here. Show this screen to your teacher, or press Copy results.'}
+ }
+}
+function reset(){S={name:'',cls:'',scores:{},sent:false};try{localStorage.removeItem(KEY)}catch(e){}$('#nm').value='';$('#cl').value='';show('start')}
+
+/* ---------- wiring ---------- */
+$('#sf').addEventListener('submit',e=>{e.preventDefault();const n=$('#nm').value.trim(),c=$('#cl').value.trim();if(!n||!c){$('#se').textContent='Please type your name and your class.';return}if(n!==S.name){S={name:n,cls:c,scores:{},sent:false}}else S.cls=c;save();const k=nextIdx();k<0?results():demo(k)});
+document.addEventListener('click',e=>{const m=e.target.closest('[data-m]');const km=e.target.closest('[data-km]');if(km){e.preventDefault();setKM(km.dataset.km)}});markKM();
+$('#send').onclick=send;$('#newS2').onclick=reset;
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('#ss').textContent='Results copied.'}catch(e){$('#ss').textContent='Copy did not work here.'}};
+document.addEventListener('keydown',e=>{if(!handler||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(handler.key(e.key,e))e.preventDefault()});
+if(S.name){$('#nm').value=S.name;$('#cl').value=S.cls}show('start');
+}
+</script>
+</body>
+</html>
